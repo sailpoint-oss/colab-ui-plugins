@@ -1,0 +1,44 @@
+:host { position: fixed; inset: 0; z-index: 100; }
+
+.scrim { position: absolute; inset: 0; background: rgba(40, 28, 20, .26); backdrop-filter: blur(2px); }
+.panel {
+  position: absolute; top: 0; right: 0; bottom: 0; width: min(440px, 92vw);
+  /* Frosted translucent cream, matching the .step-head title tiles — the scene
+     shows softly through the blur. */
+  background: color-mix(in srgb, var(--arc-surface) 84%, transparent);
+  -webkit-backdrop-filter: blur(14px) saturate(1.1);
+  backdrop-filter: blur(14px) saturate(1.1);
+  box-shadow: -24px 0 60px -20px rgba(74, 48, 32, .5);
+  padding: 1.6rem 1.6rem 2rem; display: flex; flex-direction: column; gap: 1.1rem; overflow-y: auto;
+}
+.x {
+  position: absolute; top: 1rem; right: 1rem; width: 38px; height: 38px; border: 0; border-radius: 50%;
+  background: var(--arc-surface-2); color: var(--arc-muted); cursor: pointer; display: grid; place-items: center;
+}
+.head h2 { margin: 0; font-size: 1.5rem; font-weight: 850; color: var(--arc-ink); }
+.head p { margin: .2rem 0 0; color: var(--arc-muted); font-weight: 600; }
+
+.list { display: flex; flex-direction: column; gap: .6rem; flex: 1; }
+.row {
+  display: flex; align-items: flex-start; gap: .7rem; padding: .8rem .9rem;
+  background: var(--arc-surface-2); border-radius: var(--arc-radius-sm); border-left: 4px solid var(--risk);
+}
+.rdot { width: 10px; height: 10px; border-radius: 50%; background: var(--risk); margin-top: .35rem; flex-shrink: 0; }
+.rbody { display: flex; flex-direction: column; flex: 1; min-width: 0; }
+.rname { font-weight: 800; color: var(--arc-ink); }
+.rmeta { font-size: .8rem; color: var(--arc-muted); }
+.ropts { display: flex; flex-wrap: wrap; gap: .4rem; margin-top: .3rem; font-size: .76rem; color: var(--arc-muted); }
+.ropts .note { font-style: italic; }
+.rx { border: 0; background: transparent; color: var(--arc-muted); cursor: pointer; border-radius: 50%;
+  width: 30px; height: 30px; display: grid; place-items: center; flex-shrink: 0; }
+.rx:hover { background: var(--arc-line); color: var(--arc-clay-deep); }
+
+.actions { margin-top: auto; }
+.submit {
+  width: 100%; display: inline-flex; align-items: center; justify-content: center; gap: .5rem;
+  padding: 1rem; border: 0; border-radius: 999px; cursor: pointer; font-family: inherit;
+  font-weight: 800; font-size: 1.08rem; color: #fff; box-shadow: var(--arc-shadow);
+  background: linear-gradient(150deg, var(--arc-sage), var(--arc-olive));
+}
+.submit:hover { filter: brightness(1.05); transform: translateY(-2px); }
+.submit:active { transform: scale(.96); }

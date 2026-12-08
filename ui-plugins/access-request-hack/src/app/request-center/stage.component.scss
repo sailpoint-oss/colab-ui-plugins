@@ -1,0 +1,66 @@
+:host {
+  display: block;
+  position: relative;
+  min-height: 100vh;
+  overflow: hidden;
+  background:
+    radial-gradient(120% 90% at 15% -10%, var(--arc-bg-2), transparent 55%),
+    radial-gradient(120% 90% at 100% 0%, #f6ecd8, transparent 50%),
+    var(--arc-bg);
+}
+
+.chrome {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1.1rem 1.6rem;
+}
+
+.crumb-col { display: flex; flex-direction: column; align-items: flex-start; }
+.crumbs { display: flex; align-items: center; gap: .3rem; flex-wrap: wrap; }
+/* Persistent frosted chip so every crumb is always legible over the scene; the
+   hover state warms to a terracotta tint from the palette. */
+.crumb {
+  border: 1px solid var(--arc-line); cursor: pointer;
+  font-family: inherit; font-size: .95rem; font-weight: 700; color: var(--arc-ink);
+  background: color-mix(in srgb, var(--arc-surface) 82%, transparent);
+  -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
+  padding: .35rem .75rem; border-radius: 999px;
+  box-shadow: 0 2px 8px -5px rgba(74, 48, 32, .4);
+  transition: background .15s, color .15s, border-color .15s;
+}
+.crumb:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--arc-terracotta) 32%, var(--arc-surface));
+  border-color: color-mix(in srgb, var(--arc-terracotta) 45%, var(--arc-line));
+  color: var(--arc-terracotta-deep);
+}
+.crumb--home { display: inline-flex; align-items: center; gap: .35rem; color: var(--arc-terracotta-deep); }
+.crumb.current { color: var(--arc-ink); font-weight: 800; background: var(--arc-surface-2); }
+.crumb:disabled { cursor: default; }
+.sep { display: inline-flex; color: var(--arc-line); }
+
+.cart-chip {
+  position: relative; overflow: hidden;
+  display: inline-flex; align-items: center; gap: .5rem;
+  border: 1px solid var(--arc-line); background: var(--arc-surface);
+  color: var(--arc-ink); font-family: inherit; font-weight: 750; font-size: .95rem;
+  padding: .55rem .95rem; border-radius: 999px; cursor: pointer; box-shadow: var(--arc-shadow);
+}
+.cart-chip .count {
+  display: grid; place-items: center; min-width: 22px; height: 22px; padding: 0 .35rem;
+  border-radius: 999px; background: var(--arc-terracotta-deep); color: #fff; font-size: .8rem;
+}
+.cart-chip.pulse { animation: chip-pop .4s cubic-bezier(.2, 1.6, .4, 1); }
+@keyframes chip-pop { 0% { transform: scale(1); } 40% { transform: scale(1.12); } 100% { transform: scale(1); } }
+
+.content {
+  position: relative; z-index: 1;
+  padding: 2vh 2rem 4rem;
+  min-height: calc(100vh - 72px);
+  display: flex; flex-direction: column; align-items: center;
+}
+
+.soon { text-align: center; padding-top: 12vh; }
