@@ -1,0 +1,250 @@
+/* Request Center — global earth-tone design tokens + shared primitives. */
+
+:root {
+  color-scheme: light;
+
+  /* Canvas + surfaces */
+  --arc-bg: #f2e7d6;
+  --arc-bg-2: #ecdfc9;
+  --arc-surface: #fdf9f1;
+  --arc-surface-2: #f7efe2;
+  --arc-line: #e2d3bd;
+
+  /* Ink */
+  --arc-ink: #3a2c22;
+  --arc-muted: #927f6b;
+
+  /* Accents */
+  --arc-terracotta: #d97a4e;
+  --arc-terracotta-deep: #c2562c;
+  --arc-ochre: #e6ab3f;
+  --arc-ochre-deep: #cc8a1f;
+  --arc-sage: #9aa66a;
+  --arc-olive: #6f7d43;
+  --arc-clay: #cf5f45;
+  --arc-clay-deep: #a83c28;
+
+  /* Risk spectrum */
+  --arc-risk-low: #7f9350;
+  --arc-risk-elevated: #e0a63c;
+  --arc-risk-critical: #c1472f;
+
+  /* Solarpunk sky + landscape (from the reference concept art) */
+  --arc-sky-top: #d7d0e6;      /* soft lavender */
+  --arc-sky: #f2c8b0;          /* peach */
+  --arc-rose: #e9b6bf;         /* warm rose cloud */
+  --arc-horizon: #f0d49a;      /* golden glow */
+  --arc-field: #7e9a55;        /* mid green */
+  --arc-field-deep: #47623c;   /* forest green */
+  --arc-cream: #f6efe0;        /* city / airship */
+  /* Sunny yellow-green, keyed to the tree's top-left sunlit leaves — reads against
+     the blue sky (used by the breadcrumb vine and the success checkmark). */
+  --arc-leaf: #bccb5c;
+  --arc-leaf-deep: #9ab63f;
+  --arc-vine: #93b544;
+
+  /* Punk: a single restrained electric-teal energy accent. */
+  --arc-energy: #2fd4c4;
+  --arc-grid: #3fd3e6;
+
+  /* Springy press curve (back-out). */
+  --arc-press: cubic-bezier(.34, 1.56, .64, 1);
+
+  /* Form */
+  --arc-radius: 22px;
+  --arc-radius-sm: 14px;
+  --arc-shadow: 0 14px 34px -14px rgba(74, 48, 32, .38);
+  --arc-shadow-lift: 0 22px 48px -16px rgba(74, 48, 32, .46);
+  --arc-font: ui-rounded, "SF Pro Rounded", "Nunito", "Segoe UI", system-ui, sans-serif;
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  min-height: 100%;
+  font-family: var(--arc-font);
+  color: var(--arc-ink);
+  background: var(--arc-bg);
+  -webkit-font-smoothing: antialiased;
+}
+
+body { overflow: hidden; }
+
+/* Shared card / tile primitive — chunky, rounded, soft warm shadow. */
+.tile {
+  position: relative;
+  background: var(--arc-surface);
+  border: 1px solid var(--arc-line);
+  border-radius: var(--arc-radius);
+  box-shadow: var(--arc-shadow);
+  cursor: pointer;
+  color: inherit;
+  font-family: inherit;
+  transition: transform .18s cubic-bezier(.2, .8, .2, 1), box-shadow .18s ease;
+  will-change: transform;
+}
+
+/*
+ * Cyber "underpinning": a cyan grid revealed through a diagonal mask that sweeps
+ * top-left → bottom-right like a flashlight over laser beams. Runs ~1.6s after a
+ * view's tiles land, then loops every 5s. Pure CSS — compositor only.
+ */
+.tile::after, .cart-chip::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  z-index: 3;
+  opacity: 0;
+  background-image:
+    repeating-linear-gradient(90deg, var(--arc-grid) 0 1.6px, transparent 1.6px 26px),
+    repeating-linear-gradient(0deg, var(--arc-grid) 0 1.6px, transparent 1.6px 26px);
+  -webkit-mask-image: linear-gradient(135deg, transparent 38%, #000 47%, #000 53%, transparent 62%);
+  mask-image: linear-gradient(135deg, transparent 38%, #000 47%, #000 53%, transparent 62%);
+  -webkit-mask-size: 260% 260%;
+  mask-size: 260% 260%;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+  animation: arc-cyber-sweep 5s ease-in-out 1.6s infinite;
+}
+
+@keyframes arc-cyber-sweep {
+  0% { opacity: 0; -webkit-mask-position: 100% 100%; mask-position: 100% 100%; }
+  6% { opacity: .7; }
+  26% { opacity: .7; }
+  32% { opacity: 0; -webkit-mask-position: 0% 0%; mask-position: 0% 0%; }
+  100% { opacity: 0; -webkit-mask-position: 0% 0%; mask-position: 0% 0%; }
+}
+
+/*
+ * Cyber border ring (mask-composite gradient-border trick). Sequenced right
+ * after the grid sweep on the same 5s loop: the border first draws on from the
+ * bottom-right to the top-left, then a "flashlight" segment runs along it from
+ * the top-left to the bottom-right. Compositor/paint only — no DOM.
+ */
+.tile::before, .cart-chip::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 2.4px;
+  pointer-events: none;
+  z-index: 2;
+  opacity: 0;
+  background-repeat: no-repeat;
+  background-size: 250% 250%;
+  background-image: linear-gradient(135deg, transparent 0 42%, var(--arc-grid) 47% 53%, transparent 58% 100%);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  mask-composite: exclude;
+  animation: arc-cyber-border 5s ease-in-out 1.6s infinite;
+}
+
+/*
+ * Flashlight segment travelling along the border, bottom-right -> top-left.
+ * Only part of the line is ever visible; it starts invisible and fades back out.
+ */
+@keyframes arc-cyber-border {
+  0%, 22% { opacity: 0; background-position: 0% 0%; }
+  26% { opacity: 1; background-position: 0% 0%; }
+  72% { opacity: 1; background-position: 100% 100%; }
+  80% { opacity: 0; background-position: 100% 100%; }
+  100% { opacity: 0; background-position: 100% 100%; }
+}
+.tile:hover {
+  transform: translateY(-4px);
+  box-shadow: var(--arc-shadow-lift);
+}
+.tile:active { transform: scale(.93); }
+.tile:focus-visible { outline: 3px solid var(--arc-terracotta); outline-offset: 3px; }
+
+/* Global press feedback for every clickable element — springy scale-down. */
+button, [role="button"] {
+  transition: transform .2s var(--arc-press), box-shadow .18s ease, background .15s ease, color .15s ease;
+}
+button:active, [role="button"]:active { transform: scale(.94); }
+button:focus-visible, [role="button"]:focus-visible {
+  outline: 3px solid var(--arc-energy); outline-offset: 2px;
+}
+
+/* Frosted cream plaque that holds a step's title (+ subtitle) so the centered
+   text stays legible over the painted scene instead of floating on it.
+   Shrink-wraps its content and centers regardless of block/flex parent. */
+.step-head {
+  display: block;
+  width: fit-content;
+  max-width: min(680px, 92vw);
+  margin-inline: auto;
+  text-align: center;
+  padding: .8rem 1.6rem;
+  border-radius: var(--arc-radius);
+  background: color-mix(in srgb, var(--arc-surface) 80%, transparent);
+  border: 1px solid var(--arc-line);
+  box-shadow: var(--arc-shadow);
+  -webkit-backdrop-filter: blur(7px) saturate(1.1);
+  backdrop-filter: blur(7px) saturate(1.1);
+}
+
+.step-title {
+  margin: 0;
+  font-size: 2.1rem;
+  font-weight: 850;
+  letter-spacing: -.01em;
+  color: var(--arc-ink);
+}
+.step-sub {
+  margin: .4rem 0 0;
+  color: var(--arc-muted);
+  font-size: 1.05rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tile { transition: none; }
+  .tile::after, .cart-chip::after,
+  .tile::before, .cart-chip::before { animation: none; opacity: 0; }
+}
+
+/* Cartoonish tooltip bubble (created by TooltipDirective). */
+.arc-tip-bubble {
+  position: fixed;
+  z-index: 9999;
+  pointer-events: none;
+  max-width: 260px;
+  padding: .55rem .8rem;
+  border-radius: 16px;
+  background: var(--arc-ink);
+  color: var(--arc-cream);
+  font-family: var(--arc-font);
+  font-size: .86rem;
+  font-weight: 700;
+  line-height: 1.3;
+  box-shadow: 0 12px 26px -10px rgba(74, 48, 32, .6);
+}
+.arc-tip-bubble::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: -5px;
+  width: 12px;
+  height: 12px;
+  transform: translateX(-50%) rotate(45deg);
+  border-radius: 3px;
+  background: var(--arc-ink);
+}
+
+/* Scene ambient animations — kept GLOBAL (not inside the scene component) on purpose.
+   Angular scopes @keyframes declared within a component, but in production builds it
+   doesn't reliably rewrite the animation-name references to match (particularly inside
+   @media blocks), so component-local keyframes silently fail and the clouds/grass stop.
+   `var(--lean)` / `var(--amp)` in arc-sway still resolve against each animated blade. */
+@keyframes arc-drift {
+  from { transform: translateX(118vw); }
+  to   { transform: translateX(-70vw); }
+}
+@keyframes arc-sway {
+  from { transform: rotate(calc(var(--lean) - var(--amp))); }
+  to   { transform: rotate(calc(var(--lean) + var(--amp))); }
+}
